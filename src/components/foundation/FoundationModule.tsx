@@ -21,12 +21,14 @@ interface FoundationModuleProps {
   onRegisterCustomWorkflow: (newProcess: ProcessDefinition) => void;
   onOpenEndpointsModal: () => void;
   onNavigateToModeler: (key: string) => void;
+  onOpenNotificationService?: () => void;
 }
 
 export const FoundationModule: React.FC<FoundationModuleProps> = ({
   onRegisterCustomWorkflow,
   onOpenEndpointsModal,
   onNavigateToModeler,
+  onOpenNotificationService,
 }) => {
   const [activeTab, setActiveTab] = useState<'template-generator' | 'allocation' | 'notifications' | 'documents'>('template-generator');
   const [allocationRules, setAllocationRules] = useState<AllocationRule[]>(INITIAL_ALLOCATION_RULES);
@@ -395,18 +397,42 @@ export const FoundationModule: React.FC<FoundationModuleProps> = ({
         )}
 
         {/* Notifications & Documents */}
-        {(activeTab === 'notifications' || activeTab === 'documents') && (
-          <div className="max-w-4xl mx-auto p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-center space-y-3">
+        {activeTab === 'notifications' && (
+          <div className="max-w-4xl mx-auto p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-center space-y-4">
             <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 mx-auto flex items-center justify-center">
-              {activeTab === 'notifications' ? <Bell className="w-6 h-6" /> : <FileText className="w-6 h-6" />}
+              <Bell className="w-6 h-6" />
             </div>
             <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
-              {activeTab === 'notifications' ? 'Multi-Channel Notification Gateway' : 'Document Template Rendering Engine'}
+              Multi-Channel Notification Service Gateway
+            </h3>
+            <p className="text-xs text-slate-500 max-w-lg mx-auto leading-relaxed">
+              Quản lý toàn diện Templates (Email HTML, Push, SMS, In-App) với trình Live Preview Render, Applications, Service Providers, Delivery Monitoring, Metrics, Audit Logs, Circuit Breaker và Send Notification.
+            </p>
+            {onOpenNotificationService && (
+              <div className="pt-1">
+                <button
+                  type="button"
+                  onClick={onOpenNotificationService}
+                  className="btn-primary inline-flex items-center gap-2 text-xs mx-auto"
+                >
+                  <span>Mở Notification Service Workspace</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {activeTab === 'documents' && (
+          <div className="max-w-4xl mx-auto p-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-center space-y-3">
+            <div className="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 mx-auto flex items-center justify-center">
+              <FileText className="w-6 h-6" />
+            </div>
+            <h3 className="font-bold text-sm text-slate-900 dark:text-slate-100">
+              Document Template Rendering Engine
             </h3>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              {activeTab === 'notifications' 
-                ? 'Đã kết nối SMS Brandname, Email SMTP và Push Notification cho các sự kiện BPM runtime: Active task, Escalation và SLA warnings.' 
-                : 'Tự động biên dịch biểu mẫu XML, xuất báo cáo PDF/Word chuẩn ngân hàng có chữ ký số điện tử.'}
+              Tự động biên dịch biểu mẫu XML, xuất báo cáo PDF/Word chuẩn ngân hàng có chữ ký số điện tử.
             </p>
           </div>
         )}

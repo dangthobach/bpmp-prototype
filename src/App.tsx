@@ -15,6 +15,7 @@ import { TasklistModule } from './components/tasklist/TasklistModule';
 import { FoundationModule } from './components/foundation/FoundationModule';
 import { EndpointsModal } from './components/foundation/EndpointsModal';
 import { ClientPortalModule } from './components/portal/ClientPortalModule';
+import { NotificationServiceModule } from './components/notification/NotificationServiceModule';
 import { 
   ProcessDefinition, 
   ProcessInstance, 
@@ -208,6 +209,13 @@ export default function App() {
                 />
               )}
 
+              {currentModule === 'notification-service' && (
+                <NotificationServiceModule
+                  onNotify={showNotification}
+                  tenantName={tenantName}
+                />
+              )}
+
               {currentModule === 'foundation' && (
                 <FoundationModule
                   onRegisterCustomWorkflow={handleRegisterCustomWorkflow}
@@ -216,6 +224,7 @@ export default function App() {
                     setSelectedProcessKey(key);
                     setCurrentModule('modeler');
                   }}
+                  onOpenNotificationService={() => setCurrentModule('notification-service')}
                 />
               )}
             </>

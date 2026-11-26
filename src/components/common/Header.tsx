@@ -92,6 +92,13 @@ export const Header: React.FC<HeaderProps> = ({
           { label: 'End User Workspace' },
           { label: 'Tasklist Inbox', active: true },
         ];
+      case 'notification-service':
+        return [
+          { icon: Building2, label: 'Organizations' },
+          { label: tenantName, isTenant: true },
+          { label: 'Foundation Services' },
+          { label: 'Notification Service', active: true },
+        ];
       default:
         return [
           { label: 'Trang chủ' },

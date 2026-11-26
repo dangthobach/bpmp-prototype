@@ -13,7 +13,8 @@ import {
   FileCode2,
   SlidersHorizontal,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  BellRing
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -45,6 +46,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     { id: 'optimize', label: 'Optimize', icon: BarChart3, description: 'Báo cáo, phân tích & Heatmap quy trình' },
     { id: 'task-management', label: 'Task Mgmt', icon: ShieldCheck, description: 'Quản lý RBAC theo Queue & Element' },
     { id: 'tasklist', label: 'Tasklist', icon: CheckSquare, description: 'Xử lý tác vụ End User (Claim, Approve)' },
+    { id: 'notification-service', label: 'Notification', icon: BellRing, description: 'Quản lý Templates, Providers, Circuit Breaker & Gửi thông báo' },
     { id: 'foundation', label: 'Foundation', icon: LayoutGrid, description: 'Dịch vụ dùng chung (Endpoints, Allocation, Templates)' },
   ];
 
