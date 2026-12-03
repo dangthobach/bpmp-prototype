@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { UserAccount } from '../../types/bpm';
-import { INITIAL_USERS } from '../../data/mockBpmData';
-import { 
+import { INITIAL_USERS, buildDefaultUserAttributes } from '../../data/mockBpmData';
+import { UserDetailView } from './UserDetailView';
+import {
+  Eye,
   Users, 
   Shield, 
   KeyRound, 
@@ -174,8 +176,9 @@ const INITIAL_SERVICE_ACCOUNTS: ServiceAccountItem[] = [
 ];
 
 export const IdentityModule: React.FC = () => {
-  const [subView, setSubView] = useState<'dashboard' | 'users' | 'roles' | 'permissions' | 'resources' | 'audit'>('dashboard');
+  const [subView, setSubView] = useState<'dashboard' | 'users' | 'roles' | 'permissions' | 'resources' | 'audit'>('users');
   const [userList, setUserList] = useState<UserAccount[]>(INITIAL_USERS);
+  const [detailUserId, setDetailUserId] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'LOCKED'>('ALL');
   const [showAddUserModal, setShowAddUserModal] = useState<boolean>(false);
@@ -242,6 +245,15 @@ export const IdentityModule: React.FC = () => {
     }));
   };
 
+  const detailUser = detailUserId ? userList.find(u => u.id === detailUserId) || null : null;
+
+  const handleUpdateUserDetail = (updatedUser: UserAccount, toastMsg?: string) => {
+    setUserList(prev => prev.map(u => (u.id === updatedUser.id ? updatedUser : u)));
+    if (toastMsg) {
+      showToast(toastMsg);
+    }
+  };
+
   const handleCreateUser = () => {
     if (!newUsername || !newFullName) return;
     const newUser: UserAccount = {
@@ -249,10 +261,13 @@ export const IdentityModule: React.FC = () => {
       username: newUsername,
       fullName: newFullName,
       email: newEmail || `${newUsername}@ecmbpm.vn`,
+      provider: 'SSO',
       department: 'Khối Tín Dụng SME',
       roles: [newRole],
       status: 'ACTIVE',
       lastLogin: 'Chưa đăng nhập',
+      mfaEnabled: false,
+      attributes: buildDefaultUserAttributes(),
     };
     setUserList([newUser, ...userList]);
     setShowAddUserModal(false);
@@ -815,16 +830,34 @@ export const IdentityModule: React.FC = () => {
           <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />
           <span className="text-slate-400">Foundation Services</span>
           <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />
-          <button 
-            onClick={() => setSubView('dashboard')}
+          <button
+            onClick={() => {
+              setSubView('dashboard');
+              setDetailUserId(null);
+            }}
             className="hover:text-emerald-700 dark:hover:text-emerald-400 cursor-pointer font-semibold transition-colors"
           >
             Identity
           </button>
           <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />
-          <span className="text-emerald-700 dark:text-emerald-400 font-bold">
-            {subView === 'dashboard' ? 'Overview' : subView === 'users' ? 'User Management' : subView === 'roles' ? 'Roles Matrix' : subView === 'permissions' ? 'Permissions Catalogue' : subView === 'resources' ? 'Resources & Services' : 'Security Audit'}
-          </span>
+          {subView === 'users' && detailUser ? (
+            <>
+              <button
+                onClick={() => setDetailUserId(null)}
+                className="hover:text-emerald-700 dark:hover:text-emerald-400 cursor-pointer transition-colors"
+              >
+                Users
+              </button>
+              <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" />
+              <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+                {detailUser.fullName} ({detailUser.username})
+              </span>
+            </>
+          ) : (
+            <span className="text-emerald-700 dark:text-emerald-400 font-bold">
+              {subView === 'dashboard' ? 'Overview' : subView === 'users' ? 'User Management' : subView === 'roles' ? 'Roles Matrix' : subView === 'permissions' ? 'Permissions Catalogue' : subView === 'resources' ? 'Resources & Services' : 'Security Audit'}
+            </span>
+          )}
         </div>
 
         <div className="flex items-center justify-between flex-wrap gap-4 mb-3">
@@ -859,7 +892,10 @@ export const IdentityModule: React.FC = () => {
         {/* Clean Modern Segmented Tabs Strip */}
         <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl text-xs font-semibold border border-slate-200/60 dark:border-slate-700/60 shadow-2xs mb-2.5 w-fit flex-wrap">
           <button
-            onClick={() => setSubView('dashboard')}
+            onClick={() => {
+              setSubView('dashboard');
+              setDetailUserId(null);
+            }}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               subView === 'dashboard'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
@@ -871,7 +907,10 @@ export const IdentityModule: React.FC = () => {
           </button>
 
           <button
-            onClick={() => setSubView('users')}
+            onClick={() => {
+              setSubView('users');
+              setDetailUserId(null);
+            }}
             className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
               subView === 'users'
                 ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
@@ -881,7 +920,7 @@ export const IdentityModule: React.FC = () => {
             <Users className="w-3.5 h-3.5 text-emerald-600" />
             <span>Users</span>
             <span className="px-1.5 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 font-mono font-bold">
-              616
+              {userList.length}
             </span>
           </button>
 
@@ -1111,9 +1150,24 @@ export const IdentityModule: React.FC = () => {
         )}
 
         {/* ==================================================== */}
-        {/* VIEW 2: USERS MANAGEMENT (Full-Width Table)         */}
+        {/* VIEW 2A: USER DETAIL PAGE (Clean Full-Feature View)  */}
         {/* ==================================================== */}
-        {subView === 'users' && (
+        {subView === 'users' && detailUser && (
+          <UserDetailView
+            user={detailUser}
+            rolesList={rolesList}
+            permissionsList={permissionsList}
+            onBack={() => setDetailUserId(null)}
+            onUpdateUser={handleUpdateUserDetail}
+            onToggleLock={toggleUserLock}
+            onNotify={showToast}
+          />
+        )}
+
+        {/* ==================================================== */}
+        {/* VIEW 2B: USERS MANAGEMENT (Full-Width Table)         */}
+        {/* ==================================================== */}
+        {subView === 'users' && !detailUser && (
           <div className="max-w-7xl mx-auto space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div>
@@ -1437,24 +1491,33 @@ export const IdentityModule: React.FC = () => {
                             </td>
 
                             <td className="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100">
-                              <div className="flex items-center gap-2.5">
-                                <div className={`w-7 h-7 rounded-full font-bold flex items-center justify-center text-[11px] uppercase ${
-                                  isSelected 
-                                    ? 'bg-emerald-600 text-white shadow-xs' 
-                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                              <button
+                                type="button"
+                                onClick={() => setDetailUserId(user.id)}
+                                className="flex items-center gap-2.5 text-left group cursor-pointer"
+                                title="Xem chi tiết tài khoản & Custom Attributes"
+                              >
+                                <div className={`w-7 h-7 rounded-full font-bold flex items-center justify-center text-[11px] uppercase shrink-0 ${
+                                  isSelected
+                                    ? 'bg-emerald-600 text-white shadow-xs'
+                                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 group-hover:bg-emerald-600 group-hover:text-white transition-colors'
                                 }`}>
                                   {user.fullName.charAt(0)}
                                 </div>
-                                <span className={isSelected ? 'text-emerald-900 dark:text-emerald-200 font-bold' : ''}>
+                                <span className={`group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors ${isSelected ? 'text-emerald-900 dark:text-emerald-200 font-bold' : ''}`}>
                                   {user.fullName}
                                 </span>
-                              </div>
+                              </button>
                             </td>
 
                             <td className="py-3 px-4">
-                              <span className="font-mono text-emerald-700 dark:text-emerald-400 block font-bold text-xs">
+                              <button
+                                type="button"
+                                onClick={() => setDetailUserId(user.id)}
+                                className="font-mono text-emerald-700 dark:text-emerald-400 hover:underline block font-bold text-xs cursor-pointer"
+                              >
                                 {user.username}
-                              </span>
+                              </button>
                               <span className="text-slate-400 text-[11px] flex items-center gap-1 mt-0.5">
                                 <Mail className="w-3 h-3 text-slate-400" />
                                 <span>{user.email}</span>
@@ -1505,17 +1568,28 @@ export const IdentityModule: React.FC = () => {
                             </td>
 
                             <td className="py-3 px-4 text-center">
-                              <button
-                                onClick={() => toggleUserLock(user.id)}
-                                className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
-                                  user.status === 'ACTIVE' 
-                                    ? 'text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900 dark:hover:bg-rose-950/40' 
-                                    : 'text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:border-emerald-900 dark:hover:bg-emerald-950/40'
-                                }`}
-                                title={user.status === 'ACTIVE' ? 'Khóa tài khoản này' : 'Mở khóa tài khoản'}
-                              >
-                                {user.status === 'ACTIVE' ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                              </button>
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => setDetailUserId(user.id)}
+                                  className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-emerald-700 hover:border-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-all cursor-pointer"
+                                  title="Xem chi tiết tài khoản & Attributes"
+                                >
+                                  <Eye className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleUserLock(user.id)}
+                                  className={`p-1.5 rounded-lg border transition-all cursor-pointer ${
+                                    user.status === 'ACTIVE' 
+                                      ? 'text-rose-600 border-rose-200 hover:bg-rose-50 dark:border-rose-900 dark:hover:bg-rose-950/40' 
+                                      : 'text-emerald-600 border-emerald-200 hover:bg-emerald-50 dark:border-emerald-900 dark:hover:bg-emerald-950/40'
+                                  }`}
+                                  title={user.status === 'ACTIVE' ? 'Khóa tài khoản này' : 'Mở khóa tài khoản'}
+                                >
+                                  {user.status === 'ACTIVE' ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
+                                </button>
+                              </div>
                             </td>
                           </tr>
                         );
@@ -2747,7 +2821,7 @@ export const IdentityModule: React.FC = () => {
       {/* ==================================================== */}
       {/* FLOATING BATCH ACTION DOCK                           */}
       {/* ==================================================== */}
-      {selectedUserIds.length > 0 && subView === 'users' && (
+      {selectedUserIds.length > 0 && subView === 'users' && !detailUser && (
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 max-w-4xl w-[94%] sm:w-auto bg-slate-900/95 dark:bg-slate-950/95 text-white px-4 py-3 rounded-2xl shadow-2xl border border-slate-700/80 backdrop-blur-md flex items-center justify-between gap-3 sm:gap-4 flex-wrap animate-fade-in ring-1 ring-emerald-500/30">
           <div className="flex items-center gap-2.5">
             <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-bold font-mono shadow-xs">

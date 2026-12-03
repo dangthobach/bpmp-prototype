@@ -135,6 +135,7 @@ export default function App() {
         onOpenEndpointsModal={() => setShowEndpointsModal(true)}
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={setActiveWorkspace}
+        onNotify={showNotification}
       />
 
       {/* Main Application Area */}
@@ -152,6 +153,8 @@ export default function App() {
           }}
           activeWorkspace={activeWorkspace}
           onSelectWorkspace={setActiveWorkspace}
+          sidebarCollapsed={sidebarCollapsed}
+          onToggleSidebar={() => setSidebarCollapsed(!sidebarCollapsed)}
         />
 
         {/* Viewport Render based on active workspace & module */}

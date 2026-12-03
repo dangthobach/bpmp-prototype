@@ -9,7 +9,8 @@ import {
   ChevronRight, 
   Building2,
   FolderGit2,
-  CheckCircle2
+  CheckCircle2,
+  PanelLeft
 } from 'lucide-react';
 
 interface HeaderProps {
@@ -21,6 +22,8 @@ interface HeaderProps {
   onSelectTenant: (name: string) => void;
   activeWorkspace?: 'client-portal' | 'admin-console';
   onSelectWorkspace?: (workspace: 'client-portal' | 'admin-console') => void;
+  sidebarCollapsed?: boolean;
+  onToggleSidebar?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -32,6 +35,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectTenant,
   activeWorkspace = 'client-portal',
   onSelectWorkspace,
+  sidebarCollapsed = false,
+  onToggleSidebar,
 }) => {
   const [showTenantMenu, setShowTenantMenu] = React.useState(false);
   const [showUserMenu, setShowUserMenu] = React.useState(false);
@@ -112,8 +117,21 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="h-14 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80 flex items-center justify-between px-4 sticky top-0 z-30 select-none transition-colors">
-      {/* Left Breadcrumb Trail */}
+      {/* Left Sidebar Toggle + Breadcrumb Trail */}
       <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 overflow-x-auto no-scrollbar py-1">
+        {onToggleSidebar && (
+          <>
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
+              title={sidebarCollapsed ? 'Mở rộng Sidebar' : 'Thu gọn Sidebar'}
+            >
+              <PanelLeft className="w-4 h-4" />
+            </button>
+            <div className="h-4 w-[1px] bg-slate-200 dark:bg-slate-800 mx-1 shrink-0" />
+          </>
+        )}
         {breadcrumbs.map((crumb, idx) => (
           <React.Fragment key={idx}>
             {idx > 0 && (

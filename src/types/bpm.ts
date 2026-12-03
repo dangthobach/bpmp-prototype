@@ -173,14 +173,44 @@ export interface ProcessInstance {
   branch?: string;
 }
 
+export interface TaskHistoryEntry {
+  id: string;
+  timestamp: string;
+  actor: string;
+  stepName: string;
+  action: string;
+  note?: string;
+}
+
+export interface TaskProductApplication {
+  code: string;
+  name: string;
+  processKey: string;
+}
+
+export interface TaskProductCategory {
+  code: string;
+  name: string;
+  description: string;
+  applications: TaskProductApplication[];
+}
+
 export interface TaskItem {
   id: string;
   instanceId: string;
   recordCode: string;
+  productCode?: string;
+  productName?: string;
+  applicationCode?: string;
+  applicationName?: string;
   processKey: string;
   processName: string;
   taskName: string;
+  customerCode?: string;
   customerName: string;
+  branchCode?: string;
+  branchName?: string;
+  createdBy?: string;
   amount: string;
   assignee: string | null;
   candidateRoles: string[];
@@ -189,6 +219,7 @@ export interface TaskItem {
   startedAt: string;
   dueAt: string;
   status: 'UNASSIGNED' | 'ASSIGNED' | 'COMPLETED';
+  history?: TaskHistoryEntry[];
   formFields: Array<{
     id: string;
     label: string;
@@ -273,16 +304,31 @@ export interface ProcessRBACDefinition {
   totalQueues: number;
 }
 
+export interface UserAttributeItem {
+  id: string;
+  key: string;
+  value: string;
+  description?: string;
+  isStandard?: boolean;
+}
+
 export interface UserAccount {
   id: string;
   username: string;
   fullName: string;
   email: string;
+  phone?: string;
+  provider?: 'SSO' | 'LOCAL' | 'LDAP' | 'AZURE_AD';
   department: string;
+  center?: string;
+  division?: string;
+  jobTitle?: string;
   roles: string[];
   status: 'ACTIVE' | 'LOCKED';
   lastLogin: string;
+  mfaEnabled?: boolean;
   directPermissions?: string[];
+  attributes?: UserAttributeItem[];
 }
 
 export interface AllocationRule {
